@@ -1,0 +1,25 @@
+name: Probe CD
+on:
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - name: prep
+        run: |
+          mkdir D:\tbuild\sub\Telegram
+          echo @echo off>D:\tbuild\sub\Telegram\configure.bat
+          echo echo CONFIG_RAN>>D:\tbuild\sub\Telegram\configure.bat
+          mklink /J %GITHUB_WORKSPACE%\TBuild D:\tbuild
+          echo TBUILD=%GITHUB_WORKSPACE%\TBuild>>%GITHUB_ENV%
+      - name: test
+        run: |
+          C:
+          cd %TBUILD%\sub\Telegram
+          echo CD=%CD%
+          dir /b
+          call configure.bat
+          echo ERR=%ERRORLEVEL%
