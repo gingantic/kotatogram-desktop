@@ -9,16 +9,19 @@ jobs:
     runs-on: windows-latest
     env:
       PREPARE_PATH: "Telegram/build/prepare/prepare.py"
+      TMP: 'D:\temp'
+      TEMP: 'D:\temp'
     defaults:
       run:
         shell: cmd
     steps:
       - name: Prepare directories.
         run: |
-          mkdir %userprofile%\TBuild\Libraries
-          mklink /d %GITHUB_WORKSPACE%\TBuild %userprofile%\TBuild
-          echo TBUILD=%GITHUB_WORKSPACE%\TBuild>>%GITHUB_ENV%
-          echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64>>%GITHUB_ENV%
+          mkdir D:\tbuild\Libraries
+          mkdir D:\temp
+          mklink /J %userprofile%\TBuild D:\tbuild
+          echo TBUILD=%userprofile%\TBuild>>%GITHUB_ENV%
+          echo LibrariesPath=%userprofile%\TBuild\Libraries\win64>>%GITHUB_ENV%
 
       - name: Get repository name.
         shell: bash
@@ -87,7 +90,7 @@ jobs:
 
       - name: Disk before build.
         shell: pwsh
-        run: Get-PSDrive C | Format-Table Name, Used, Free
+        run: Get-PSDrive C, D | Format-Table Name, Used, Free
 
       - name: Free up some disk space.
         shell: bash
@@ -96,7 +99,7 @@ jobs:
       - name: Kotatogram Desktop build.
         run: |
           C:
-          cd %userprofile%\TBuild\%REPO_NAME%\Telegram
+          cd %TBUILD%\%REPO_NAME%\Telegram
 
           call configure.bat ^
           x64 ^
@@ -109,7 +112,7 @@ jobs:
           -D DESKTOP_APP_DISABLE_AUTOUPDATE=OFF ^
           -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
 
-          cmake --build ..\out --config Release --parallel
+          cmake --build ..\out --config Release --parallel 3
 
       - name: Package portable.
         shell: pwsh
