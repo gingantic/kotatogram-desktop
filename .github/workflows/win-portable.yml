@@ -53,12 +53,12 @@ jobs:
       - name: Install ATL component.
         shell: pwsh
         run: |
-          $setup = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\setup.exe"
+          $setup = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe"
           $p = Start-Process -FilePath $setup -Wait -PassThru -ArgumentList @(
             'modify',
             '--installPath', 'C:\Program Files\Microsoft Visual Studio\18\Enterprise',
             '--add', 'Microsoft.VisualStudio.Component.VC.ATL',
-            '--quiet', '--norestart', '--wait'
+            '--quiet', '--norestart'
           )
           Write-Host "setup exit: $($p.ExitCode)"
           if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { exit $p.ExitCode }
