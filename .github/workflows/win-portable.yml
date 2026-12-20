@@ -19,9 +19,9 @@ jobs:
         run: |
           mkdir D:\tbuild\Libraries
           mkdir D:\temp
-          mklink /J %userprofile%\TBuild D:\tbuild
-          echo TBUILD=%userprofile%\TBuild>>%GITHUB_ENV%
-          echo LibrariesPath=%userprofile%\TBuild\Libraries\win64>>%GITHUB_ENV%
+          mklink /J %GITHUB_WORKSPACE%\TBuild D:\tbuild
+          echo TBUILD=%GITHUB_WORKSPACE%\TBuild>>%GITHUB_ENV%
+          echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64>>%GITHUB_ENV%
 
       - name: Get repository name.
         shell: bash
@@ -62,13 +62,13 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ env.TBUILD }}\ThirdParty
-          key: win64-thirdparty-v2
+          key: win64-thirdparty-v3
 
       - name: Libraries cache.
         uses: actions/cache@v6
         with:
           path: ${{ env.TBUILD }}\Libraries
-          key: win64-libs-v2
+          key: win64-libs-v3
 
       - name: Libraries.
         run: |
@@ -79,14 +79,14 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ env.TBUILD }}\ThirdParty
-          key: win64-thirdparty-v2
+          key: win64-thirdparty-v3
 
       - name: Save Libraries cache.
         if: always()
         uses: actions/cache/save@v4
         with:
           path: ${{ env.TBUILD }}\Libraries
-          key: win64-libs-v2
+          key: win64-libs-v3
 
       - name: Disk before build.
         shell: pwsh
