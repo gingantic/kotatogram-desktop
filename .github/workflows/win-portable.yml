@@ -59,17 +59,39 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ env.TBUILD }}\ThirdParty
-          key: win64-thirdparty-v1
+          key: win64-thirdparty-v2
 
       - name: Libraries cache.
         uses: actions/cache@v6
         with:
           path: ${{ env.TBUILD }}\Libraries
-          key: win64-libs-v1
+          key: win64-libs-v2
 
       - name: Libraries.
         run: |
           %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent qt6
+
+      - name: Save caches.
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.TBUILD }}\ThirdParty
+          key: win64-thirdparty-v2
+
+      - name: Save Libraries cache.
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.TBUILD }}\Libraries
+          key: win64-libs-v2
+
+      - name: Disk before build.
+        shell: pwsh
+        run: Get-PSDrive C | Format-Table Name, Used, Free
+
+      - name: Free up some disk space.
+        shell: bash
+        run: find "$LibrariesPath" '(' '(' ! '(' -name '*.lib' -o -name '*.a' -o -name '*.exe' -o -name '*.h' -o -name '*.hpp' -o -name '*.inc' -o -name '*.cmake' -o -name '*.pc' -o -path '*/include/*' -o -path '*/objects-*' -o -path '*/cache_keys/*' -o -path '*/patches/*' -o -path '*/nv-codec-headers/*' ')' -type f ')' -o -empty ')' -delete
 
       - name: Kotatogram Desktop build.
         run: |
