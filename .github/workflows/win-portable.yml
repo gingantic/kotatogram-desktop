@@ -20,6 +20,7 @@ jobs:
           mkdir D:\tbuild\Libraries
           mkdir D:\temp
           mklink /J %GITHUB_WORKSPACE%\TBuild D:\tbuild
+          mklink /J %userprofile%\TBuild D:\tbuild
           echo TBUILD=%GITHUB_WORKSPACE%\TBuild>>%GITHUB_ENV%
           echo LibrariesPath=%GITHUB_WORKSPACE%\TBuild\Libraries\win64>>%GITHUB_ENV%
 
@@ -66,31 +67,17 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ${{ env.TBUILD }}\ThirdParty
-          key: win64-thirdparty-v3
+          key: win64-thirdparty-v2
 
       - name: Libraries cache.
         uses: actions/cache@v6
         with:
           path: ${{ env.TBUILD }}\Libraries
-          key: win64-libs-v3
+          key: win64-libs-v2
 
       - name: Libraries.
         run: |
           %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent qt6
-
-      - name: Save caches.
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ env.TBUILD }}\ThirdParty
-          key: win64-thirdparty-v3
-
-      - name: Save Libraries cache.
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: ${{ env.TBUILD }}\Libraries
-          key: win64-libs-v3
 
       - name: Disk before build.
         shell: pwsh
@@ -103,7 +90,7 @@ jobs:
       - name: Kotatogram Desktop build.
         run: |
           C:
-          cd %TBUILD%\%REPO_NAME%\Telegram
+          cd /d %TBUILD%\%REPO_NAME%\Telegram
 
           call configure.bat ^
           x64 ^
