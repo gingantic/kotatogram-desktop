@@ -1,0 +1,25 @@
+name: Probe PF
+on:
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: windows-latest
+    steps:
+      - name: Show before
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem | Format-List TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory
+          Get-CimInstance Win32_PageFileUsage | Format-Table Name,AllocatedBaseSize,CurrentUsage
+          Get-CimInstance Win32_PageFileSetting | Format-Table Name,InitialSize,MaximumSize
+      - name: Set pagefile
+        shell: pwsh
+        run: |
+          $cs = Get-CimInstance Win32_ComputerSystem
+          Set-CimInstance -InputObject $cs -Property @{AutomaticManagedPagefile=$false}
+          New-CimInstance -ClassName Win32_PageFileSetting -Property @{Name='D:\\pagefile.sys'; InitialSize=32768; MaximumSize=65536} -ErrorAction SilentlyContinue
+          Get-CimInstance Win32_PageFileSetting | Format-Table Name,InitialSize,MaximumSize
+      - name: Show after
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_OperatingSystem | Format-List TotalVisibleMemorySize,FreePhysicalMemory,TotalVirtualMemorySize,FreeVirtualMemory
+          Get-CimInstance Win32_PageFileUsage | Format-Table Name,AllocatedBaseSize,CurrentUsage
