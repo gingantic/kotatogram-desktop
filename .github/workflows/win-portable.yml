@@ -66,14 +66,19 @@ jobs:
       - name: ThirdParty cache.
         uses: actions/cache@v6
         with:
-          path: ${{ env.TBUILD }}\ThirdParty
+          path: C:\Users\runneradmin\TBuild\ThirdParty
           key: win64-thirdparty-v2
 
       - name: Libraries cache.
         uses: actions/cache@v6
         with:
-          path: ${{ env.TBUILD }}\Libraries
+          path: C:\Users\runneradmin\TBuild\Libraries
           key: win64-libs-v2
+
+      - name: Enlarge pagefile.
+        uses: ./.github/actions/enlarge-windows-pagefile
+        with:
+          size_gb: '32'
 
       - name: Libraries.
         run: |
